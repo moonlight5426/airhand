@@ -7,7 +7,7 @@
 //!
 //! * 虚拟手柄属于控制端（按它在端到端握手里的身份），不属于某一个会话：同一个控制端断线重连之后接着用原来的
 //!   几个手柄，游戏不会以为手柄断开了。控制端的最后一个会话结束时：正常结束的（控制端断开、本机断开了它）
-//!   马上拔掉（[`ended`]）；断掉的等 [`KEEP`]，这期间连回来就接着用，等不到再拔掉；
+//!   马上拔掉（[`ended`]）；断掉的等待 30 秒，这期间连回来就接着用，等不到再拔掉；
 //! * 会话收到手柄的状态就交给虚拟手柄（[`Gamepads::handle`]：状态变了才给系统一个报告，很快），第一次收到某个手柄时
 //!   创建它、交给插拔线程去插（插一个要几十毫秒，usbip-win2 最多等 10 秒），插上之前收到的状态插上时一起给系统；
 //! * 插拔都在一个线程上（[`worker`]）：拔掉要等系统放开设备（最多两秒），不能在会话的任务里等。插不上的手柄
@@ -27,7 +27,8 @@ pub type Status = (GamepadSupport, Option<String>);
 pub type Controller = [u8; 32];
 
 /// 控制端的会话断掉之后（不是它自己断开的），它的虚拟手柄留这么久，等它重连（和远程控制结束的等待一样，见 `ending`）
-pub const KEEP: std::time::Duration = std::time::Duration::from_secs(30);
+#[cfg(any(windows, target_os = "linux"))]
+const KEEP: std::time::Duration = std::time::Duration::from_secs(30);
 
 /// 插不上的手柄过这么久再试
 #[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
