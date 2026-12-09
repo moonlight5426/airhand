@@ -28,7 +28,7 @@ pub type Controller = [u8; 32];
 
 /// 控制端的会话断掉之后（不是它自己断开的），它的虚拟手柄留这么久，等它重连（和远程控制结束的等待一样，见 `ending`）
 #[cfg(any(windows, target_os = "linux"))]
-const KEEP: std::time::Duration = std::time::Duration::from_secs(30);
+pub const KEEP: std::time::Duration = std::time::Duration::from_secs(30);
 
 /// 插不上的手柄过这么久再试
 #[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
